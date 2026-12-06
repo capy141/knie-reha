@@ -1,6 +1,8 @@
 // Offline-Speicher für die App-Hülle. Daten kommen immer frisch aus der Cloud.
-const CACHE = "knie-reha-v1";
-const SHELL = ["./", "index.html", "styles.css", "app.js", "content.js", "config.js", "manifest.webmanifest", "icon.svg"];
+const CACHE = "knie-reha-v2";
+const SHELL = ["./", "index.html", "styles.css", "app.js", "content.js", "config.js", "manifest.webmanifest",
+  "wordmark-white.png", "logo-white.png", "favicon.png", "icon-192.png",
+  "fonts/barlow-condensed-latin-700-normal.woff2", "fonts/barlow-condensed-latin-800-normal.woff2", "fonts/barlow-latin-400-normal.woff2"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

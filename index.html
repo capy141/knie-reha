@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1a2b">
+<meta name="theme-color" content="#0a0a0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Meine Knie-Reha</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Knie-Reha">
+<title>Meine Knie-Reha · Köhler</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -24,12 +26,11 @@
 <div id="levelup" class="levelup" hidden>
   <canvas id="confetti"></canvas>
   <div class="levelup-card">
-    <div class="levelup-kicker">LEVEL UP!</div>
-    <div class="levelup-icon" id="luIcon"></div>
-    <div class="levelup-level" id="luLevel"></div>
+    <div class="levelup-kicker">LEVEL UP</div>
+    <div class="levelup-num" id="luNum"></div>
     <div class="levelup-title" id="luTitle"></div>
     <p class="levelup-text" id="luQuote"></p>
-    <button class="btn btn-gold" id="luGo">Los geht's</button>
+    <button class="btn btn-block" id="luGo">Weiter</button>
   </div>
 </div>
 <div id="toast" class="toast" hidden></div>
