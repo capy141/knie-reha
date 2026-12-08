@@ -160,11 +160,17 @@ window.STAGES = [
 ];
 
 // Zusätzliche Hinweise je nach OP (aus den Angaben des Therapeuten), mit den Stufen, in denen sie gelten.
+// Zeiten nach DGU-Nachbehandlungsempfehlungen 2020 (VKB, Meniskusrefixation, Knorpelschaden).
+const repair = p => p.meniscus === "naht" || p.meniscus === "wurzel";
 window.MODIFIERS = [
-  { when: p => p.meniscus === "naht" || p.meniscus === "wurzel", stages: [1, 2, 3],
-    text: "Meniskusnaht: Bis Monat 4 keine tiefe Beugung über 90° unter Belastung." },
-  { when: p => p.meniscus === "naht" || p.meniscus === "wurzel", stages: [1, 2],
-    text: "Meniskusnaht: Orthese und Belastung genau nach Vorgabe des Operateurs." },
+  { when: p => repair(p) && p.meniscus_side !== "aussen", stages: [1, 2],
+    text: "Innenmeniskusnaht: Bis Woche 6 Beugung höchstens 90° und Gehen nur mit Orthese in Streckstellung. Volle Belastung ab Woche 3, so wie wir es besprechen." },
+  { when: p => repair(p) && p.meniscus_side === "aussen", stages: [1, 2],
+    text: "Außenmeniskusnaht: Bis Woche 6 Beugung höchstens 60°. Volle Belastung erst ab Woche 7." },
+  { when: p => repair(p), stages: [3],
+    text: "Meniskusnaht: Tiefe Kniebeugen unter Last nur nach Rücksprache mit uns." },
+  { when: p => p.cartilage, stages: [1, 2, 3],
+    text: "Knorpel-OP: Belastung nur so, wie wir es vorgeben. Übungen wie der Beinstrecker frühestens ab Woche 6 – bei großen Defekten erst ab Woche 12." },
   { when: p => p.graft === "ST" || p.graft === "STG", stages: [1, 2, 3],
     text: "Sehne aus dem Beinbeuger: Die Rückseite des Oberschenkels bis Woche 12 nur leicht trainieren." },
   { when: p => p.graft === "BTB", stages: [1, 2, 3],
