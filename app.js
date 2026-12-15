@@ -38,7 +38,7 @@
     const plus = d => localIso(new Date(op.getTime() + d * 864e5));
     return {
       name: "Alex", op_date: localIso(op), stage: 3,
-      graft: "STG", meniscus: "naht", cartilage: false, mcl: "nein", plc: "nein",
+      graft: "STG", meniscus: "naht", meniscus_tear: "komplex_vertikal", cartilage: false, mcl: "nein", plc: "nein",
       releases: [{ stage: 2, date: plus(16) }, { stage: 3, date: plus(60) }],
       shop: [
         { id: "d1", title: "Return-to-Sport-Funktionstest", description: "Ausführlicher Test von Kraft, Sprüngen und Stabilität mit Bericht für dich und deinen Trainer.", price: "149 €", pay_url: "demo" },

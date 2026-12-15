@@ -160,15 +160,29 @@ window.STAGES = [
 ];
 
 // Zusätzliche Hinweise je nach OP (aus den Angaben des Therapeuten), mit den Stufen, in denen sie gelten.
-// Zeiten nach DGU-Nachbehandlungsempfehlungen 2020 (VKB, Meniskusrefixation, Knorpelschaden).
-const repair = p => p.meniscus === "naht" || p.meniscus === "wurzel";
+// Meniskus nach EU-US-Meniskus-Reha-Konsens 2024 (Pujol et al. 2025, Tabelle 1), Knorpel nach DGU 2020.
+// Vorgaben des Operateurs gehen immer vor.
+const repair = p => p.meniscus === "naht" || p.meniscus === "wurzel" || p.meniscus === "ersatz";
+const tear = (p, t) => p.meniscus === "naht" && p.meniscus_tear === t;
 window.MODIFIERS = [
-  { when: p => repair(p) && p.meniscus_side !== "aussen", stages: [1, 2],
-    text: "Innenmeniskusnaht: Bis Woche 6 Beugung höchstens 90° und Gehen nur mit Orthese in Streckstellung. Volle Belastung ab Woche 3, so wie wir es besprechen." },
-  { when: p => repair(p) && p.meniscus_side === "aussen", stages: [1, 2],
-    text: "Außenmeniskusnaht: Bis Woche 6 Beugung höchstens 60°. Volle Belastung erst ab Woche 7." },
+  { when: p => tear(p, "stabil_vertikal"), stages: [1, 2],
+    text: "Meniskusnaht: Du darfst voll belasten. Wie weit du das Knie beugen darfst, besprechen wir mit dir – oft ist das in den ersten 6 Wochen begrenzt." },
+  { when: p => tear(p, "komplex_vertikal"), stages: [1, 2],
+    text: "Meniskusnaht: Gehen mit Stützen und nur so viel Belastung, wie wir es vorgeben. Die Beugung ist am Anfang begrenzt." },
+  { when: p => tear(p, "radiaer"), stages: [1, 2],
+    text: "Meniskusnaht: In den ersten 4–6 Wochen das Bein nicht belasten und das Knie höchstens 90° beugen." },
+  { when: p => tear(p, "horizontal"), stages: [1, 2],
+    text: "Meniskusnaht: In den ersten 4 Wochen nur teilweise oder gar nicht belasten und das Knie höchstens 90° beugen." },
+  { when: p => p.meniscus === "naht" && !p.meniscus_tear, stages: [1, 2],
+    text: "Meniskusnaht: Belastung und Beugung genau so, wie wir es mit dir besprochen haben." },
+  { when: p => p.meniscus === "wurzel", stages: [1, 2],
+    text: "Meniskuswurzel: 6 Wochen das Bein nicht belasten. Das Knie in den ersten Wochen höchstens 90° beugen." },
+  { when: p => p.meniscus === "ersatz", stages: [1, 2],
+    text: "Meniskusersatz: 6 Wochen nicht belasten, Knie höchstens 90° beugen. Normales Gehen meist erst ab Woche 8." },
+  { when: p => repair(p), stages: [1, 2, 3],
+    text: "Meniskus: Bis Monat 4 keine tiefen Kniebeugen unter Last, keine Sprünge und keine Drehbewegungen auf dem Bein." },
   { when: p => repair(p), stages: [3],
-    text: "Meniskusnaht: Tiefe Kniebeugen unter Last nur nach Rücksprache mit uns." },
+    text: "Kniebeugen langsam tiefer: etwa bis 30° in Woche 4–8, bis 45° in Woche 8–12, bis 60–90° ab Woche 13 – immer nach unserer Freigabe." },
   { when: p => p.cartilage, stages: [1, 2, 3],
     text: "Knorpel-OP: Belastung nur so, wie wir es vorgeben. Übungen wie der Beinstrecker frühestens ab Woche 6 – bei großen Defekten erst ab Woche 12." },
   { when: p => p.graft === "ST" || p.graft === "STG", stages: [1, 2, 3],
