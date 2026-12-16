@@ -39,6 +39,7 @@
     return {
       name: "Alex", op_date: localIso(op), stage: 3,
       graft: "STG", meniscus: "naht", meniscus_tear: "komplex_vertikal", cartilage: false, mcl: "nein", plc: "nein",
+      brace_weeks: 12, brace_limit: "0-0-90", stocking_weeks: 12, heparin_weeks: 12,
       releases: [{ stage: 2, date: plus(16) }, { stage: 3, date: plus(60) }],
       shop: [
         { id: "d1", title: "Return-to-Sport-Funktionstest", description: "Ausführlicher Test von Kraft, Sprüngen und Stabilität mit Bericht für dich und deinen Trainer.", price: "149 €", pay_url: "demo" },
@@ -142,6 +143,27 @@
   const modsFor = n => MODS.filter(m => m.stages.includes(n) && m.when(S.data)).map(m => m.text);
   const key = k => (S.demo ? "demo." : S.code + ".") + k;
 
+  // ---------- Tägliche Aufgaben laut Verordnung (Orthese, Kompression, Thrombosespritze) ----------
+  const LIMIT_TXT = { "0-0-90": "Beugung bis 90°", "0-0-60": "Beugung bis 60°", "0-0-0": "in Streckstellung" };
+  function careItems() {
+    const d = S.data;
+    if (!d?.op_date) return [];
+    const op = new Date(d.op_date + "T00:00:00");
+    const now = new Date(today() + "T00:00:00");
+    const list = [
+      { k: "brace", w: d.brace_weeks, title: "Orthese getragen", sub: LIMIT_TXT[d.brace_limit] ? `Einstellung: ${LIMIT_TXT[d.brace_limit]}` : "So wie verordnet" },
+      { k: "stocking", w: d.stocking_weeks, title: "Kompressionsstrumpf getragen", sub: "Tagsüber, so wie verordnet" },
+      { k: "heparin", w: d.heparin_weeks, title: "Thrombosespritze gesetzt", sub: "Einmal täglich bzw. so wie verordnet" }
+    ];
+    return list.filter(x => x.w > 0).map(x => {
+      const end = new Date(op.getTime() + x.w * 7 * 864e5);
+      const left = Math.round((end - now) / 864e5);
+      return { ...x, end: localIso(end), left };
+    }).filter(x => x.left > 0);
+  }
+  const careDone = () => store.get(key("care." + today()), []);
+  const careOpen = () => careItems().filter(x => !careDone().includes(x.k));
+
   // ---------- Darstellung ----------
   function render() {
     const d = S.data, st = d.stage, w = weeksSinceOp();
@@ -177,7 +199,12 @@
 
   function renderMap(v) {
     const st = S.data.stage;
+    const open = careOpen();
     v.innerHTML = `
+      ${open.length ? `<button class="block inv carecall" id="careCall">
+        <span class="cap">Heute noch abhaken</span>
+        <span class="carecall-t">${open.map(x => esc(x.title.replace(/ (getragen|gesetzt)$/, ""))).join(" · ")}</span>
+      </button>` : ""}
       <ol class="tl">
         ${STAGES.map(s => {
           const state = s.n < st ? "done" : s.n === st ? "current" : "locked";
@@ -196,6 +223,7 @@
       </ol>
       <div class="goal"><span class="mark">${SVG.flag}</span><span>Ziel: zurück in deinem Sport</span></div>`;
     v.querySelectorAll("[data-stage]").forEach(b => b.onclick = () => openStage(+b.dataset.stage));
+    $("#careCall")?.addEventListener("click", () => { S.tab = "level"; renderTab(); window.scrollTo(0, 0); });
     requestAnimationFrame(() => v.querySelector(".current")?.scrollIntoView({ block: "center", behavior: "smooth" }));
   }
 
@@ -221,6 +249,8 @@
     const n = S.data.stage, s = stageOf(n), next = stageOf(n + 1), mods = modsFor(n);
     const done = store.get(key("ex." + today()), []);
     const streak = calcStreak();
+    const care = careItems(), cdone = careDone();
+    const thrombo = care.some(x => x.k === "heparin" || x.k === "stocking");
     v.innerHTML = `
       <section class="block inv hero">
         <div class="cap">Level ${n} von ${STAGES.length}${releaseDate(n) ? ` · seit ${deDate(releaseDate(n))}` : ""}</div>
@@ -228,6 +258,13 @@
         <div>${esc(s.goal)}</div>
         <div class="quote">${esc(s.quote)}</div>
       </section>
+      ${care.length ? `<h3 class="title cap">Heute abhaken</h3>
+      <section>
+        ${care.map(x => `<div class="ex">
+          <button class="tick" data-care="${x.k}" aria-pressed="${cdone.includes(x.k)}" aria-label="${esc(x.title)}">${cdone.includes(x.k) ? SVG.check : ""}</button>
+          <div><h3>${esc(x.title)}</h3><p>${esc(x.sub)}</p><span class="dose">Noch ${x.left} ${x.left === 1 ? "Tag" : "Tage"} · bis ${deDate(x.end)}</span></div></div>`).join("")}
+      </section>
+      ${thrombo ? `<p class="small" style="margin-top:12px"><b>Wichtig:</b> Schmerzen, Schwellung oder Wärme in der Wade, plötzliche Atemnot oder Brustschmerz sofort ärztlich abklären lassen – im Notfall 112.</p>` : ""}` : ""}
       ${mods.length ? `<section class="block warn"><div class="cap">Für dich besonders wichtig</div><ul class="list">${mods.map(t => `<li><span class="box yes">!</span><span>${esc(t)}</span></li>`).join("")}</ul></section>` : ""}
       <h3 class="title cap">Das darfst du</h3>
       <ul class="list">${s.dos.map(t => `<li><span class="box yes">${small(SVG.check)}</span><span>${esc(t)}</span></li>`).join("")}</ul>
@@ -249,6 +286,14 @@
       </section>` : `<section class="block inv"><div class="cap">Letztes Level erreicht</div><p style="margin:6px 0 0">Bleib bei deinem Kraft- und Aufwärmprogramm, damit dein Knie stark bleibt.</p></section>`}
       <p class="small footer">Allgemeine Hinweise der ${esc(CFG.PRACTICE_NAME || "Praxis")}. Was wir persönlich mit dir besprochen haben, geht immer vor. Bei starken Schmerzen, Fieber oder plötzlicher Schwellung melde dich bitte sofort.</p>
       <div class="footer"><button class="link" id="logout">${S.demo ? "Demo beenden" : "Anderen Code eingeben"}</button></div>`;
+    v.querySelectorAll("[data-care]").forEach(b => b.onclick = () => {
+      const k = b.dataset.care, list = careDone();
+      const on = !list.includes(k);
+      const nl = on ? [...list, k] : list.filter(x => x !== k);
+      store.set(key("care." + today()), nl);
+      if (on && nl.length >= care.length) toast("Super, alles für heute erledigt.");
+      renderLevel(v);
+    });
     v.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => {
       const i = +b.dataset.ex, list = store.get(key("ex." + today()), []);
       const on = !list.includes(i);

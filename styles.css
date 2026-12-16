@@ -169,3 +169,5 @@ label.field { display: block; margin: 14px 0; font-size: 14px; color: var(--grey
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .levelup .btn { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.carecall { display: block; width: 100%; text-align: left; margin: 0 0 18px; }
+.carecall-t { display: block; font-family: var(--head); font-weight: 800; font-size: 22px; margin-top: 4px; }
