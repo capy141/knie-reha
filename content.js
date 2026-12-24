@@ -1,5 +1,89 @@
 // Inhalte der Patienten-App. Allgemeine Hinweise der Praxis, keine individuelle Therapieentscheidung.
-// Texte hier anpassen; die Reihenfolge entspricht den 6 Reha-Stufen.
+// Texte hier anpassen; die Reihenfolge entspricht den 6 Reha-Stufen. Level 0 (vor der OP) steht in PREHAB.
+
+window.PREHAB = {
+  n: 0,
+  title: "Wird schon wieder",
+  goal: "Dein Knie zur Ruhe bringen, den Muskel wecken und alles für die Zeit nach der OP vorbereiten.",
+  quote: "Wird schon wieder. Und du musst da nicht allein durch.",
+  teaser: "Die Zeit vor deiner OP: Knie vorbereiten, Kopf frei machen.",
+  intro: "Eine Knie-OP ist kein schöner Termin. Aber sie ist der Anfang vom Besserwerden, und ab heute hast du einen Plan dafür.",
+  company: [
+    "Diese App begleitet dich die ganze Zeit: jetzt vor der OP, in den ersten Tagen danach und weiter bis zurück in deinen Sport. In jedem Level siehst du, was gerade dran ist. Mehr musst du dir nicht merken.",
+    "Und hinter der App stehen wir. Wir üben mit dir, testen dein Knie und schalten gemeinsam mit dir das nächste Level frei. Du wirst zu keiner Zeit allein gelassen."
+  ],
+  path: [
+    { t: "Jetzt", d: "Knie beruhigen, üben, Checkliste abhaken" },
+    { t: "Deine OP", d: "Das übernimmt dein Operationsteam" },
+    { t: "Level 1 bis 6", d: "Mit uns Schritt für Schritt zurück in deinen Sport" }
+  ],
+  why: "Je ruhiger dein Knie in die OP geht, desto leichter kommt es wieder heraus. Ruhig heißt: wenig geschwollen, ganz gerade zu strecken und mit einem Oberschenkel, der gut anspannt.",
+  exercises: [
+    { name: "Oberschenkel anspannen", how: "Bein lang ausstrecken und die Kniekehle in die Unterlage drücken, bis der Oberschenkel fest wird. 5 Sekunden halten. So springt der Muskel nach der OP schneller wieder an.", dose: "10×, mehrmals täglich" },
+    { name: "Gestrecktes Bein heben", how: "Rückenlage, das andere Bein aufgestellt. Erst anspannen, dann das ganz gerade Bein etwa 30 cm anheben und langsam ablegen.", dose: "2–3 × 10" },
+    { name: "Knie ganz gerade machen", how: "Ferse auf ein Kissen legen und das Knie locker durchhängen lassen. Nur so weit, wie es ohne Schmerz geht. Bleibt es hängen, nicht nachdrücken.", dose: "5 Minuten, nach Absprache" },
+    { name: "Locker Rad fahren", how: "Ergometer mit wenig Widerstand und hohem Sattel. Nur wenn es schmerzfrei rund läuft.", dose: "10–15 Minuten, nach Absprache" },
+    { name: "Kleine Kniebeuge", how: "Hüftbreit stehen und nur leicht in die Knie gehen. Das Knie zeigt nach vorn. Nur schmerzfrei.", dose: "2–3 × 10, nach Absprache" }
+  ],
+  tooMuch: "Wird dein Knie nach dem Üben dicker, wärmer oder tut mehr weh, war es zu viel. Dann einen Tag ruhiger machen, hochlegen und kühlen.",
+  stairs: {
+    text: "Übe das Gehen mit Stützen und die Treppe schon jetzt, nicht erst müde nach der Narkose. Beim ersten Mal am besten mit uns, danach immer mit Geländer und jemandem dabei.",
+    up: "Das gesunde Bein geht zuerst nach oben. Dann kommen das operierte Bein und die Stützen nach.",
+    down: "Die Stützen und das operierte Bein gehen zuerst nach unten. Dann kommt das gesunde Bein nach."
+  },
+  checklist: [
+    { title: "Zu Hause", items: [
+      { id: "stolper", t: "Stolperfallen wegräumen", d: "Lose Teppiche, Kabel und alles, was im Weg liegt." },
+      { id: "griff", t: "Wichtiges auf Griffhöhe stellen", d: "Damit du dich nicht bücken und nichts von oben holen musst." },
+      { id: "essen", t: "Essen für die ersten Tage vorbereiten", d: "Vorkochen, einfrieren oder jemanden bitten." },
+      { id: "dusche", t: "Hocker für die Dusche besorgen", d: "Klein, standfest und rutschsicher." },
+      { id: "kuehl", t: "Kühlpacks ins Gefrierfach legen", d: "Später immer ein Tuch dazwischen, nie direkt auf die Haut." },
+      { id: "lagern", t: "Platz zum Hochlegen einrichten", d: "Das Kissen kommt unter Ferse und Unterschenkel. Nicht dauerhaft unter die Kniekehle, sonst lässt sich das Knie später schlechter strecken." }
+    ] },
+    { title: "Kliniktag", items: [
+      { id: "hose", t: "Weite Hose einpacken", d: "Sie muss locker über Verband oder Orthese passen." },
+      { id: "abholen", t: "Abholung klären", d: "Nach der Narkose darfst du nicht selbst fahren. Frag auch, ob in der ersten Nacht jemand bei dir sein soll." },
+      { id: "treppe", t: "Mit Stützen gehen und Treppe üben", d: "Die Anleitung steht unter „Üben“." }
+    ] },
+    { title: "Mit Arzt oder Klinik klären", items: [
+      { id: "medis", t: "Medikamente besprechen", d: "Vor allem Blutverdünner und Schmerzmittel. Bitte nichts auf eigene Faust absetzen." },
+      { id: "thrombo", t: "Schutz vor Thrombose", d: "Brauchst du einen Kompressionsstrumpf oder Spritzen? Wie lange?" },
+      { id: "rezept", t: "Rezepte besorgen", d: "Krankengymnastik und Lymphdrainage. Die ersten Termine nach der OP machst du am besten jetzt schon mit uns aus." },
+      { id: "plan", t: "Nachbehandlungsplan geben lassen", d: "Wie viel darfst du belasten, wie weit beugen, brauchst du eine Orthese? Bring den Plan zu uns mit." }
+    ] }
+  ],
+  faq: [
+    { q: "Ist es normal, dass ich Angst habe?", a: [
+      "Ja. Vor einer OP sind die meisten Menschen nervös. Das heißt nicht, dass etwas nicht stimmt.",
+      "Oft hilft es, Fragen aufzuschreiben und im Gespräch mit Operateur und Narkosearzt eine nach der anderen zu stellen. Dafür ist dieses Gespräch da.",
+      "Wird die Sorge sehr groß oder raubt sie dir den Schlaf, sag es uns oder deinem Arzt. Damit bist du nicht allein."
+    ] },
+    { q: "Meniskus: Warum kann sich der Plan während der OP ändern?", a: [
+      "Oft sieht man erst im Gelenk genau, was dein Meniskus braucht.",
+      "Wird er genäht, muss die Naht heilen. Dann darfst du meist einige Wochen nur teilweise belasten und das Knie nicht so weit beugen. Dafür bleibt dir mehr von deinem Meniskus erhalten.",
+      "Wird ein kleines Stück entfernt, darfst du in der Regel deutlich schneller wieder belasten.",
+      "Ein längerer Plan ist also kein schlechtes Zeichen. Wir passen deine App nach der OP daran an."
+    ] },
+    { q: "Was erwartet mich in den ersten 3 bis 7 Tagen?", a: [
+      "Vor allem Ruhe. Das Knie darf abschwellen, du legst es hoch, kühlst und spannst den Oberschenkel immer wieder an.",
+      "Schwellung, Druckgefühl und ein müder Oberschenkel sind am Anfang normal. Plane dir in dieser Woche nichts vor.",
+      "Fortschritt heißt jetzt: ein gerades Knie und ein Muskel, der wieder anspringt. Alles andere kommt danach."
+    ] },
+    { q: "Was kann ich mit Essen, Schlaf und Rauchen tun?", a: [
+      "Iss ausgewogen und mit genug Eiweiß, zum Beispiel Quark, Eier, Fisch, Linsen oder Bohnen. Daraus baut dein Körper neues Gewebe. Bei einer Nierenerkrankung frag vorher deinen Arzt.",
+      "Rauchen bremst Durchblutung und Wundheilung. Am besten gehst du rauchfrei in die OP. Dein Hausarzt hilft dir beim Aufhören.",
+      "Lass Alkohol rund um die OP weg. Trinkst du täglich, sprich das beim Vorgespräch offen an.",
+      "Schlaf ist Reparaturzeit. Gönn dir in den Tagen davor genug davon.",
+      "Ab wann du nüchtern sein musst, sagt dir die Klinik."
+    ] }
+  ],
+  alarm: [
+    { t: "Fieber, Infekt oder eine Wunde am Bein", d: "Ruf vor dem OP-Tag in der Klinik an." },
+    { t: "Dein Knie blockiert oder wird plötzlich dick", d: "Nicht dagegen drücken. Melde dich bei uns oder deinem Arzt." },
+    { t: "Wade schmerzt, ist dick oder warm", d: "Noch am selben Tag ärztlich abklären lassen." },
+    { t: "Plötzliche Atemnot oder Brustschmerz", d: "Sofort 112 anrufen." }
+  ]
+};
 
 window.STAGES = [
   {
