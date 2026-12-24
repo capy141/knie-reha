@@ -5,5 +5,6 @@ window.APP_CONFIG = {
   SUPABASE_URL: "https://jolyhxesjqfbntyjzdul.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_3V5wGsJnU2OI2rmgstiK6Q_CyGjkoDw",
   PRACTICE_NAME: "Köhler Praxis für Physiotherapie",
-  PRACTICE_PHONE: ""
+  PRACTICE_PHONE: "+49 371 666 0 44 11",   // Knopf "Anrufen"; leer = kein Knopf
+  PRACTICE_WHATSAPP: "+49 371 666 0 44 11" // Knopf "WhatsApp"; leer = kein Knopf
 };

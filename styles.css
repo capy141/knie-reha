@@ -178,6 +178,10 @@ details[open] summary { margin-bottom: 8px; }
 .btn[disabled] { opacity: .5; }
 .btn-block { width: 100%; }
 .call { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; margin-top: 14px; }
+.contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
+.contact .call { margin: 0; padding: 10px 8px; }
+.block > .contact:first-child { margin-top: 0; }
+.contact + .small { margin-top: 12px; }
 
 /* Formular */
 label.field { display: block; margin: 14px 0; font-size: 15px; color: var(--steel); }

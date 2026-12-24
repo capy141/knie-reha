@@ -26,7 +26,8 @@
     cross: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>',
     flag: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V3h14l-3 5 3 5H5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"/></svg>',
     plaster: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path opacity=".45" transform="rotate(45 12 12)" d="M9 0h6l2 2v20l-2 2H9l-2-2V2z"/><path transform="rotate(-45 12 12)" d="M9 0h6l2 2v20l-2 2H9l-2-2V2z"/></g></svg>',
-    phone: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 2h6l2 6-3 2c1 2.6 3.4 5 6 6l2-3 6 2v6h-4C10 21 3 14 3 6z"/></svg>'
+    phone: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 2h6l2 6-3 2c1 2.6 3.4 5 6 6l2-3 6 2v6h-4C10 21 3 14 3 6z"/></svg>',
+    chat: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter" d="M2.5 3.5h19v13H11l-5 4.5v-4.5H2.5z"/><path fill="currentColor" d="M7 8.7h2.6v2.6H7zM10.7 8.7h2.6v2.6h-2.6zM14.4 8.7H17v2.6h-2.6z"/></svg>'
   };
   // Zwei gekreuzte Pflaster in den Grautönen der Praxis, mit kantigen Enden
   const strip = (rot, tape, pad, hole, cls) => `<g class="${cls}"><g transform="rotate(${rot})">
@@ -257,8 +258,15 @@
     const n = calcStreak();
     return `<section class="block mid streak"><b>${n}</b><div><h4>${n === 1 ? "Tag" : "Tage"} am Stück</h4><p>Hake jeden Tag mindestens eine Übung ab.</p></div></section>`;
   };
-  const callBtn = () => CFG.PRACTICE_PHONE ? `<a class="btn btn-block call" href="tel:${esc(String(CFG.PRACTICE_PHONE).replace(/[^\d+]/g, ""))}">${SVG.phone}<span>Praxis anrufen</span></a>` : "";
-  const foot = () => `<p class="small footer">Allgemeine Hinweise der ${esc(CFG.PRACTICE_NAME || "Praxis")}. Was dein Arzt und wir persönlich mit dir besprochen haben, geht immer vor. Bei starken Schmerzen, Fieber oder plötzlicher Schwellung melde dich bitte sofort.</p>
+  // Kontakt zur Praxis. WhatsApp öffnet sich erst beim Antippen; vorher werden keine Daten übertragen.
+  const digits = t => String(t || "").replace(/[^\d+]/g, "");
+  const callBtn = (label = "Anrufen") => CFG.PRACTICE_PHONE ? `<a class="btn call" href="tel:${esc(digits(CFG.PRACTICE_PHONE))}">${SVG.phone}<span>${label}</span></a>` : "";
+  const waBtn = () => CFG.PRACTICE_WHATSAPP ? `<a class="btn ghost call" target="_blank" rel="noopener noreferrer" href="https://wa.me/${esc(digits(CFG.PRACTICE_WHATSAPP).replace(/^\+/, ""))}?text=${encodeURIComponent("Hallo, ich habe eine Frage zu meiner Knie-Reha-App.")}">${SVG.chat}<span>WhatsApp</span></a>` : "";
+  const contact = () => {
+    const a = callBtn(), b = waBtn();
+    return a || b ? `<div class="contact">${a}${b}</div>${b ? '<p class="small">WhatsApp passt für Termine und kurze Fragen. Bei Beschwerden ruf uns bitte an und schick keine Befunde oder Fotos per Chat.</p>' : ""}` : "";
+  };
+  const foot = (withContact = true) => `${withContact && contact() ? `${title("Fragen an uns?")}<section class="block">${contact()}</section>` : ""}<p class="small footer">Allgemeine Hinweise der ${esc(CFG.PRACTICE_NAME || "Praxis")}. Was dein Arzt und wir persönlich mit dir besprochen haben, geht immer vor. Bei starken Schmerzen, Fieber oder plötzlicher Schwellung melde dich bitte sofort.</p>
       <div class="footer"><button class="link" id="logout">${S.demo ? "Demo beenden" : "Anderen Code eingeben"}</button></div>`;
 
   function toggle(k, val) {
@@ -415,8 +423,8 @@
       <section class="block">
         ${PRE.company.map(t => `<p>${esc(t)}</p>`).join("")}
         <ol class="path">${PRE.path.map((x, i) => `<li class="${i === 0 ? "on" : ""}"><h4>${esc(x.t)}</h4><span>${esc(x.d)}</span></li>`).join("")}</ol>
-        <p class="note">Fragen, Sorgen oder ein komisches Gefühl? Ruf uns an oder sprich uns an. Die App selbst schickt uns keine Nachricht.</p>
-        ${callBtn()}
+        <p class="note">Fragen, Sorgen oder ein komisches Gefühl? Ruf an, schreib uns oder sprich uns in der Praxis an. Die App selbst schickt uns keine Nachricht.</p>
+        ${contact()}
       </section>`;
     const train = () => `
       <section class="block mid"><h4>Ziel: ein ruhiges Knie</h4><p>${esc(PRE.why)}</p></section>
@@ -434,11 +442,11 @@
     const know = () => `
       <div class="faq">${PRE.faq.map(f => `<details class="block"><summary><h4>${esc(f.q)}</h4><i aria-hidden="true"></i></summary>${f.a.map(t => `<p>${esc(t)}</p>`).join("")}</details>`).join("")}</div>
       ${title("Dann melde dich bitte gleich")}
-      <section class="block warn"><dl class="alarm">${PRE.alarm.map(x => `<div><dt>${esc(x.t)}</dt><dd>${esc(x.d)}</dd></div>`).join("")}</dl>${callBtn()}</section>`;
+      <section class="block warn"><dl class="alarm">${PRE.alarm.map(x => `<div><dt>${esc(x.t)}</dt><dd>${esc(x.d)}</dd></div>`).join("")}</dl>${callBtn("Praxis anrufen")}</section>`;
     v.innerHTML = `
       ${subTabs([["home", "Überblick"], ["train", "Üben"], ["prep", "Checkliste"], ["know", "Wissen"]], sub)}
       ${{ home, train, prep, know }[sub]()}
-      ${foot()}`;
+      ${foot(sub === "train" || sub === "prep")}`;
     if (sub === "home") S.plasterSeen = true;
   }
 
