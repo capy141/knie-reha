@@ -1,6 +1,6 @@
 // Offline-Speicher für die App-Hülle. Daten kommen immer frisch aus der Cloud.
-const CACHE = "knie-reha-v4";
-const SHELL = ["./", "index.html", "styles.css", "app.js", "content.js", "config.js", "manifest.webmanifest",
+const CACHE = "knie-reha-v5";
+const SHELL = ["./", "index.html", "styles.css", "chat.css", "chatcore.js", "scan.js", "chat.js", "app.js", "content.js", "config.js", "manifest.webmanifest",
   "wordmark-white.png", "logo-white.png", "favicon.png", "icon-192.png",
   "fonts/barlow-condensed-latin-700-normal.woff2", "fonts/barlow-condensed-latin-800-normal.woff2", "fonts/barlow-latin-400-normal.woff2"];
 

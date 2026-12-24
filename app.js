@@ -94,6 +94,8 @@
   async function init() {
     const h = new URLSearchParams(location.hash.slice(1));
     if (h.has("c")) store.set("code", h.get("c").toUpperCase().trim());
+    if (h.has("c") && h.has("k")) chat.saveKey(h.get("c").toUpperCase().trim(), h.get("k"));   // Chat-Schlüssel, bleibt auf diesem Handy
+    const wantChat = h.has("c") && h.has("k");
     const paid = h.has("paid");
     if (h.has("demo") || h.has("demo0")) { S.demo = true; S.demoStage = h.has("demo0") ? 0 : 3; }
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
@@ -108,15 +110,17 @@
       return renderWelcome("Keine Verbindung. Bitte später nochmal versuchen.");
     }
     start();
+    if (wantChat) go("chat");
     if (paid) toast("Danke! Deine Zahlung ist eingegangen.");
   }
 
   // Nach dem Laden: Vor der OP direkt auf die Level-Seite, sonst auf den Zeitstrahl
   function start() {
     S.tab = S.data.stage === 0 ? "level" : "map";
-    S.sub = "today"; S.sub0 = "home";
+    S.sub = "today"; S.sub0 = "home"; badge = 0;
     render();
     checkLevelUp();
+    chat.poll();
   }
 
   function renderWelcome(msg = "") {
@@ -145,14 +149,14 @@
       if (c.length < 8) { $("#err").textContent = "Bitte den vollständigen Code eingeben."; return; }
       if (!cloudReady) { $("#err").textContent = "Die App ist noch nicht mit der Praxis verbunden."; return; }
       $("#go").disabled = true;
-      S.code = c; S.demo = false;
+      S.code = c; S.demo = false; chat.reset();
       try {
         if (await load()) { store.set("code", c); start(); return; }
         $("#err").textContent = "Code nicht gefunden. Bitte nochmal prüfen.";
       } catch { $("#err").textContent = "Keine Verbindung. Bitte später nochmal versuchen."; }
       $("#go").disabled = false;
     };
-    app.querySelectorAll("[data-demo]").forEach(b => b.onclick = async () => { S.demo = true; S.demoStage = +b.dataset.demo; await load(); start(); });
+    app.querySelectorAll("[data-demo]").forEach(b => b.onclick = async () => { S.demo = true; S.demoStage = +b.dataset.demo; chat.reset(); await load(); start(); });
   }
 
   // ---------- Hilfen ----------
@@ -219,10 +223,18 @@
       <nav class="nav"><div class="nav-inner">
         <button data-tab="map">Zeitstrahl</button>
         <button data-tab="level">Mein Level</button>
+        <button data-tab="chat">Chat<b class="badge" id="chatBadge" hidden></b></button>
         <button data-tab="shop">Shop</button>
       </div></nav>`;
     app.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => go(b.dataset.tab));
+    showBadge(badge);
     renderTab();
+  }
+  let badge = 0;
+  function showBadge(n) {
+    badge = n;
+    const b = $("#chatBadge"); if (!b) return;
+    b.hidden = !n; b.textContent = n; b.setAttribute("aria-label", `${n} neue Nachrichten`);
   }
   function go(tab, sub) {
     S.tab = tab;
@@ -236,6 +248,7 @@
     const v = $("#view");
     if (S.tab === "map") renderMap(v);
     else if (S.tab === "level") renderLevel(v);
+    else if (S.tab === "chat") chat.render(v);
     else renderShop(v);
   }
 
@@ -264,7 +277,7 @@
   const waBtn = () => CFG.PRACTICE_WHATSAPP ? `<a class="btn ghost call" target="_blank" rel="noopener noreferrer" href="https://wa.me/${esc(digits(CFG.PRACTICE_WHATSAPP).replace(/^\+/, ""))}?text=${encodeURIComponent("Hallo, ich habe eine Frage zu meiner Knie-Reha-App.")}">${SVG.chat}<span>WhatsApp</span></a>` : "";
   const contact = () => {
     const a = callBtn(), b = waBtn();
-    return a || b ? `<div class="contact">${a}${b}</div>${b ? '<p class="small">WhatsApp passt für Termine und kurze Fragen. Bei Beschwerden ruf uns bitte an und schick keine Befunde oder Fotos per Chat.</p>' : ""}` : "";
+    return a || b ? `<div class="contact">${a}${b}</div>${b ? '<p class="small">WhatsApp passt für Termine und kurze Fragen. Bei Beschwerden ruf uns bitte an. Rezepte und Befunde schickst du besser über den Chat hier in der App.</p>' : ""}` : "";
   };
   const foot = (withContact = true) => `${withContact && contact() ? `${title("Fragen an uns?")}<section class="block">${contact()}</section>` : ""}<p class="small footer">Allgemeine Hinweise der ${esc(CFG.PRACTICE_NAME || "Praxis")}. Was dein Arzt und wir persönlich mit dir besprochen haben, geht immer vor. Bei starken Schmerzen, Fieber oder plötzlicher Schwellung melde dich bitte sofort.</p>
       <div class="footer"><button class="link" id="logout">${S.demo ? "Demo beenden" : "Anderen Code eingeben"}</button></div>`;
@@ -350,7 +363,7 @@
       redraw(v, `[data-prep="${b.dataset.prep}"]`);
     });
     const lo = $("#logout");
-    if (lo) lo.onclick = () => { if (!S.demo) store.del("code"); S.demo = false; S.code = null; S.data = null; renderWelcome(); window.scrollTo(0, 0); };
+    if (lo) lo.onclick = () => { if (!S.demo) store.del("code"); S.demo = false; S.code = null; S.data = null; chat.reset(); renderWelcome(); window.scrollTo(0, 0); };
   }
 
   // Level 1 bis 6
@@ -512,6 +525,8 @@
   let toastT;
   function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3500); }
 
+  const chat = window.makeChat({ S, CFG, store, rpc, esc, toast, openSheet, closeSheet, SVG, contact, onBadge: showBadge });
+
   // ---------- Level up ----------
   function checkLevelUp() {
     const k = key("seenStage"), seen = store.get(k, null), st = S.data.stage;
@@ -552,7 +567,9 @@
   // ---------- Neu laden, wenn die App wieder in den Vordergrund kommt ----------
   document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState !== "visible" || !S.data || S.demo) return;
-    try { if (await load()) { render(); checkLevelUp(); } } catch { /* offline */ }
+    // Im Chat nur neue Nachrichten holen, sonst ginge z. B. ein offener Scan verloren
+    if (S.tab === "chat") return chat.poll(true);
+    try { if (await load()) { render(); checkLevelUp(); chat.poll(); } } catch { /* offline */ }
   });
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
